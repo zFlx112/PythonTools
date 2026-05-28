@@ -5,7 +5,7 @@ import os
 # Latex parameter
 _TEXTWIDTH_CM   = 15.5
 _HW_RATIO       = 0.72
-_FONT_SIZE_MAIN = 11
+_FONT_SIZE_MAIN = 12
 _FONT_SIZE_SEC  =  8
 _LINE_WIDTH     =  1.2
 
@@ -23,7 +23,7 @@ plt.rcParams.update({
 })
 
 
-def plot_thesis(fig, figure_name, figure_type='figure'):
+def plot_thesis(fig, figure_name, figure_type='figure', grid=False):
     """formats and saves a python figure
 
     Usage:
@@ -60,7 +60,13 @@ def plot_thesis(fig, figure_name, figure_type='figure'):
         for line in ax.get_lines():
             line.set_linewidth(_LINE_WIDTH)
 
-        # 6. Legend: 8 pt, black box
+        # 6. Grid
+        if grid:
+            ax.grid(True, color='gray', linestyle='-', linewidth=0.5, alpha=0.7)
+        else:
+            ax.grid(False)
+
+        # 7. Legend: 8 pt, black box
         legend = ax.get_legend()
         if legend:
             legend.get_frame().set_edgecolor('black')
