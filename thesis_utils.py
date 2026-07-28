@@ -51,29 +51,37 @@ def plot_thesis(fig, figure_name, figure_type='figure', grid=False):
         ax.xaxis.label.set_color('black')
         ax.yaxis.label.set_color('black')
         ax.title.set_color('black')
+        for txt in ax.texts:
+            txt.set_fontsize(_FONT_SIZE_SEC)
 
         # 4. Box on
         for spine in ax.spines.values():
             spine.set_visible(True)
 
         # 5. Line width
-        for line in ax.get_lines():
-            line.set_linewidth(_LINE_WIDTH)
+        #for line in ax.get_lines():
+        #    line.set_linewidth(_LINE_WIDTH)
 
         # 6. Grid
         if grid:
-            ax.grid(True, color='gray', linestyle='-', linewidth=0.5, alpha=0.7)
+            ax.grid(True, color='black', linestyle='-', linewidth=0.3, alpha=0.15)
         else:
             ax.grid(False)
 
-        # 7. Legend: 8 pt, black box
+        # 7. Legend: 8 pt, square black box — rebuild so frame sizes to 8 pt
         legend = ax.get_legend()
         if legend:
-            legend.get_frame().set_edgecolor('black')
-            legend.get_frame().set_facecolor('white')
-            legend.get_frame().set_alpha(1.0)
-            for text in legend.get_texts():
-                text.set_fontsize(_FONT_SIZE_SEC)
+            handles = legend.legend_handles
+            labels  = [t.get_text() for t in legend.get_texts()]
+            loc     = legend._loc
+            frameon = legend.get_frame_on()
+            legend  = ax.legend(handles=handles, labels=labels, loc=loc,
+                                fontsize=_FONT_SIZE_SEC, frameon=frameon,
+                                edgecolor='black', facecolor='white',
+                                borderpad=0.3, borderaxespad=1.0)
+            if frameon:
+                legend.get_frame().set_alpha(1.0)
+                legend.get_frame().set_boxstyle('square', pad=0.2)
 
     # 7. Annotation: 8 pt
     for child in fig.get_children():
@@ -84,10 +92,11 @@ def plot_thesis(fig, figure_name, figure_type='figure', grid=False):
     width_cm  = _TEXTWIDTH_CM * (0.8 if figure_type == 'figure' else 1.0)
     height_cm = width_cm * _HW_RATIO
     fig.set_size_inches(width_cm / 2.54, height_cm / 2.54)
+    fig.tight_layout()
 
     # 9. Save as vector pdf
     os.makedirs(_PLOTS_DIR, exist_ok=True)
     out_path = os.path.join(_PLOTS_DIR, figure_name + '.pdf')
-    fig.savefig(out_path, format='pdf', bbox_inches='tight', pad_inches=0)
+    fig.savefig(out_path, format='pdf')
 
     print(f'*done -> {out_path}\n')
